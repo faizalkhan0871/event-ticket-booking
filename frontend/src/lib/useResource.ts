@@ -13,7 +13,11 @@ export function useResource<T>(path: string) {
     setError('');
     request<T>(path).then(
       (result) => !stale && setData(result),
-      (cause: Error) => !stale && setError(cause.message),
+      (cause: Error) => {
+        if (stale) return;
+        setData(undefined); // never show old results beside a new error
+        setError(cause.message);
+      },
     );
     return () => {
       stale = true;

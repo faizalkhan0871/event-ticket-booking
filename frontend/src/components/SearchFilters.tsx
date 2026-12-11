@@ -17,8 +17,13 @@ function toQuery(filters: typeof EMPTY): string {
   return params.toString();
 }
 
-export function SearchFilters({ onSearch }: { onSearch: (query: string) => void }) {
+interface Props {
+  onSearch: (query: string, includePast: boolean) => void;
+}
+
+export function SearchFilters({ onSearch }: Props) {
   const [filters, setFilters] = useState(EMPTY);
+  const [includePast, setIncludePast] = useState(false);
   const bind = (key: keyof typeof EMPTY) => ({
     value: filters[key],
     onChange: (e: { target: { value: string } }) => setFilters({ ...filters, [key]: e.target.value }),
@@ -26,7 +31,7 @@ export function SearchFilters({ onSearch }: { onSearch: (query: string) => void 
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    onSearch(toQuery(filters));
+    onSearch(toQuery(filters), includePast);
   }
 
   return (
@@ -54,12 +59,17 @@ export function SearchFilters({ onSearch }: { onSearch: (query: string) => void 
           className="btn-quiet"
           onClick={() => {
             setFilters(EMPTY);
-            onSearch('');
+            setIncludePast(false);
+            onSearch('', false);
           }}
         >
           Clear
         </button>
       </div>
+      <label className="flex items-center gap-2 text-sm font-semibold">
+        <input type="checkbox" checked={includePast} onChange={(e) => setIncludePast(e.target.checked)} />
+        Include past events
+      </label>
     </form>
   );
 }
