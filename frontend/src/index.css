@@ -63,9 +63,6 @@
   .modal {
     @apply m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-white p-6 text-ink shadow-2xl backdrop:bg-ink/60;
   }
-  .modal.modal-wide {
-    @apply w-[min(40rem,calc(100vw-2rem))];
-  }
 
   /* Ticket: coloured stub, perforated edge, two punched notches. */
   .ticket {
