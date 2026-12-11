@@ -26,6 +26,14 @@ export const eventUpdateSchema = eventSchema
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, 'Provide at least one field to update');
 
+const wholeNumber = (label: string) => {
+  const error = `${label} must be a whole number of at least 1`;
+  return z.number({ error }).int(error).min(1, error).max(1_000_000);
+};
+
+export const bookingSchema = z.object({ tickets: wholeNumber('Tickets') });
+export const addSeatsSchema = z.object({ seats: wholeNumber('Seats') });
+
 /** Query strings send "" for untouched form fields; treat that as absent. */
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());

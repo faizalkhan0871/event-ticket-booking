@@ -83,6 +83,11 @@ export class EventRepository {
     return this.findById(id)!;
   }
 
+  /** Adds (or, with a negative delta, removes) seats in a single atomic statement. */
+  changeSeats(id: number, delta: number): void {
+    this.db.prepare('UPDATE events SET available_seats = available_seats + ? WHERE id = ?').run(delta, id);
+  }
+
   softDelete(id: number, deletedAt: string): void {
     this.db.prepare('UPDATE events SET deleted_at = ? WHERE id = ?').run(deletedAt, id);
   }

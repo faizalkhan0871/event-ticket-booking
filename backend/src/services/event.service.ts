@@ -1,10 +1,12 @@
-import type { Event, EventDetails, EventFilters } from '../domain/event';
+import { hasStarted, type Event, type EventDetails, type EventFilters } from '../domain/event';
 import { ConflictError, NotFoundError } from '../domain/errors';
+import type { BookingRepository } from '../repositories/booking.repository';
 import type { EventRepository } from '../repositories/event.repository';
 
 export class EventService {
   constructor(
     private readonly events: EventRepository,
+    private readonly bookings: BookingRepository,
     private readonly clock: () => Date,
   ) {}
 
@@ -33,8 +35,18 @@ export class EventService {
     return this.events.update({ ...current, ...changes });
   }
 
-  delete(id: number): void {
+  addSeats(id: number, seats: number): Event {
     this.get(id);
+    this.events.changeSeats(id, seats);
+    return this.get(id);
+  }
+
+  /** Ticket holders of an upcoming event must not lose it silently. */
+  delete(id: number): void {
+    const event = this.get(id);
+    if (!hasStarted(event, this.clock()) && this.bookings.hasConfirmedForEvent(id)) {
+      throw new ConflictError('This event has confirmed bookings and cannot be deleted before it takes place');
+    }
     this.events.softDelete(id, this.clock().toISOString());
   }
 
