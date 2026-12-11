@@ -86,4 +86,58 @@ describe('events dashboard', () => {
       maxPrice: '900',
     });
   });
+
+  const pastAndFuture = () => ({
+    body: [event({ id: 1, name: 'Future' }), event({ id: 2, name: 'Old', startsAt: '2000-01-01T00:00:00.000Z' })],
+  });
+
+  it('keeps past events out of search results unless asked for', async () => {
+    fakeApi({ 'GET /api/events': () => ({ body: [] }), 'GET /api/events/search': pastAndFuture });
+    show();
+
+    await userEvent.type(screen.getByLabelText('Event name'), 'u');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await screen.findByRole('heading', { name: 'Future' });
+    expect(screen.queryByRole('heading', { name: 'Old' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByLabelText('Include past events'));
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByRole('heading', { name: 'Old' })).toBeInTheDocument();
+  });
+
+  it('updates the open booking dialog when seats run out underneath it', async () => {
+    let seats = 8;
+    fakeApi({
+      'GET /api/events': () => ({ body: [event({ availableSeats: seats })] }),
+      'POST /api/events/1/book': () => {
+        seats = 2;
+        return { status: 409, body: { error: 'Only 2 seats are available' } };
+      },
+    });
+    show();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Book' }));
+    const input = screen.getByLabelText('Number of tickets');
+    await userEvent.clear(input);
+    await userEvent.type(input, '5');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }));
+
+    expect(await screen.findByText('Enter a whole number from 1 to 2.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm booking' })).toBeDisabled();
+  });
+
+  it('does not leave old results under a failed search', async () => {
+    fakeApi({
+      'GET /api/events': () => ({ body: [event()] }),
+      'GET /api/events/search': () => ({ status: 400, body: { error: 'minPrice cannot be greater than maxPrice' } }),
+    });
+    show();
+    await screen.findByRole('heading', { name: 'Rock Night' });
+
+    await userEvent.type(screen.getByLabelText('Min price'), '900');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Rock Night' })).not.toBeInTheDocument();
+  });
 });

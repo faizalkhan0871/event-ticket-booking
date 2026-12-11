@@ -107,3 +107,13 @@ describe('Auth API', () => {
     });
   });
 });
+
+describe('oversized requests', () => {
+  it('answers a body over the size limit with 413', async () => {
+    const res = await buildTestContext()
+      .api.post('/api/auth/register')
+      .send({ name: 'x'.repeat(20_000) });
+
+    expect(res.status).toBe(413);
+  });
+});
