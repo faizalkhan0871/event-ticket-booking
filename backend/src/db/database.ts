@@ -16,6 +16,21 @@ const SCHEMA = `
     password_hash TEXT NOT NULL,
     role          TEXT NOT NULL CHECK (role IN ('user', 'admin'))
   );
+
+  CREATE TABLE IF NOT EXISTS events (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    code               TEXT NOT NULL COLLATE NOCASE,
+    name               TEXT NOT NULL,
+    venue              TEXT NOT NULL,
+    category           TEXT NOT NULL,
+    starts_at          TEXT NOT NULL,
+    ticket_price_paise INTEGER NOT NULL CHECK (ticket_price_paise >= 0),
+    available_seats    INTEGER NOT NULL CHECK (available_seats >= 0),
+    deleted_at         TEXT
+  );
+
+  -- Deleted events are kept for booking history, so only live codes must be unique.
+  CREATE UNIQUE INDEX IF NOT EXISTS events_live_code ON events (code) WHERE deleted_at IS NULL;
 `;
 
 export function createDatabase(file: string): Db {
