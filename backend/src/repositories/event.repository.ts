@@ -1,5 +1,5 @@
 import type { Db } from '../db/database';
-import type { Event, EventDetails } from '../domain/event';
+import type { Event, EventDetails, EventFilters } from '../domain/event';
 import { toPaise, toRupees } from '../domain/money';
 
 const SELECT = `
@@ -19,6 +19,9 @@ const toParams = ({ ticketPrice, ...details }: EventDetails) => ({
   ticketPricePaise: toPaise(ticketPrice),
 });
 
+/** Makes user input match literally inside a LIKE pattern. */
+const contains = (text: string) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+
 export class EventRepository {
   constructor(private readonly db: Db) {}
 
@@ -36,6 +39,26 @@ export class EventRepository {
     const rows = this.db
       .prepare(`${SELECT} WHERE deleted_at IS NULL AND starts_at > ? ORDER BY starts_at, id`)
       .all(instant);
+    return (rows as EventRow[]).map(toEvent);
+  }
+
+  search(filters: EventFilters): Event[] {
+    const { name, venue, category, from, to, minPrice, maxPrice } = filters;
+    // Each entry: SQL condition and its bound value. Values never enter the SQL text.
+    const conditions = [
+      [`name LIKE ? ESCAPE '\\'`, name && contains(name)],
+      [`venue LIKE ? ESCAPE '\\'`, venue && contains(venue)],
+      ['category = ?', category],
+      ['starts_at >= ?', from],
+      ['starts_at <= ?', to],
+      ['ticket_price_paise >= ?', minPrice === undefined ? undefined : toPaise(minPrice)],
+      ['ticket_price_paise <= ?', maxPrice === undefined ? undefined : toPaise(maxPrice)],
+    ].filter(([, value]) => value !== undefined);
+
+    const where = ['deleted_at IS NULL', ...conditions.map(([sql]) => sql)].join(' AND ');
+    const rows = this.db
+      .prepare(`${SELECT} WHERE ${where} ORDER BY starts_at, id`)
+      .all(...conditions.map(([, value]) => value));
     return (rows as EventRow[]).map(toEvent);
   }
 

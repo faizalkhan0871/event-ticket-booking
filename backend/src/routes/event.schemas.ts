@@ -25,3 +25,28 @@ export const eventSchema = z.object({
 export const eventUpdateSchema = eventSchema
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, 'Provide at least one field to update');
+
+/** Query strings send "" for untouched form fields; treat that as absent. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+/** A bare date covers the whole day (UTC): its start for `from`, its end for `to`. */
+const boundary = (timeOfDay: string) =>
+  z
+    .union([z.iso.date(), z.iso.datetime({ offset: true })], { error: 'Use YYYY-MM-DD or an ISO date-time' })
+    .transform((value) => new Date(value.length === 10 ? `${value}T${timeOfDay}Z` : value).toISOString());
+
+export const searchSchema = z
+  .object({
+    name: optional(z.string().trim()),
+    venue: optional(z.string().trim()),
+    category: optional(z.enum(CATEGORIES)),
+    from: optional(boundary('00:00:00.000')),
+    to: optional(boundary('23:59:59.999')),
+    minPrice: optional(z.coerce.number().min(0)),
+    maxPrice: optional(z.coerce.number().min(0)),
+  })
+  .refine((f) => f.minPrice === undefined || f.maxPrice === undefined || f.minPrice <= f.maxPrice, {
+    error: 'minPrice cannot be greater than maxPrice',
+  })
+  .refine((f) => !f.from || !f.to || f.from <= f.to, { error: '"from" cannot be after "to"' });

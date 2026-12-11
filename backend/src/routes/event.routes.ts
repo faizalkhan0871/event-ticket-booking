@@ -3,13 +3,16 @@ import { requireAdmin } from '../http/auth.middleware';
 import { parseId } from '../http/params';
 import { validate } from '../http/validate';
 import type { EventService } from '../services/event.service';
-import { eventSchema, eventUpdateSchema } from './event.schemas';
+import { eventSchema, eventUpdateSchema, searchSchema } from './event.schemas';
 
 export function eventRoutes(events: EventService): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {
     res.json(events.listUpcoming());
+  });
+  router.get('/search', (req, res) => {
+    res.json(events.search(validate(searchSchema, req.query)));
   });
   router.post('/', requireAdmin, (req, res) => {
     res.status(201).json(events.create(validate(eventSchema, req.body)));

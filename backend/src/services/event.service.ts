@@ -1,4 +1,4 @@
-import type { Event, EventDetails } from '../domain/event';
+import type { Event, EventDetails, EventFilters } from '../domain/event';
 import { ConflictError, NotFoundError } from '../domain/errors';
 import type { EventRepository } from '../repositories/event.repository';
 
@@ -10,6 +10,10 @@ export class EventService {
 
   listUpcoming(): Event[] {
     return this.events.findStartingAfter(this.clock().toISOString());
+  }
+
+  search(filters: EventFilters): Event[] {
+    return this.events.search(filters);
   }
 
   get(id: number): Event {
