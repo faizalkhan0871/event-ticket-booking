@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #241a52;
+  --color-ink-soft: #5b5480;
+  --color-paper: #eef0fa;
+  --color-line: #d5d6ea;
+  --color-marigold: #ffb30f;
+  --color-rani: #d81e6b;
+  --color-rani-deep: #a8104f;
+  --color-teal: #0b6e60;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply min-h-screen bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-extrabold tracking-tight;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-rani);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply cursor-pointer rounded-lg bg-marigold px-5 py-2.5 font-bold text-ink hover:brightness-95
+      disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-soft;
+  }
+  .btn-quiet {
+    @apply cursor-pointer rounded-lg border border-line bg-white px-4 py-2 font-semibold text-ink hover:border-ink;
+  }
+  .btn-danger {
+    @apply cursor-pointer rounded-lg border border-rani/40 bg-white px-4 py-2 font-semibold text-rani-deep hover:border-rani-deep;
+  }
+  .nav-link {
+    @apply cursor-pointer rounded-md px-3 py-1.5 font-semibold text-white/80 hover:bg-white/10 hover:text-white;
+  }
+  .nav-link.active {
+    @apply bg-white text-ink;
+  }
+  .panel {
+    @apply rounded-xl border border-line bg-white p-5;
+  }
+  .field {
+    @apply grid min-w-0 content-start gap-1 text-sm font-semibold;
+  }
+  .field input,
+  .field select {
+    @apply w-full min-w-0 rounded-lg border border-line bg-white px-3 py-2.5 text-base font-normal text-ink;
+  }
+  .chip {
+    @apply rounded-full px-2.5 py-0.5 font-semibold;
+    background: color-mix(in srgb, var(--accent, var(--color-ink)) 12%, white);
+    color: var(--accent, var(--color-ink));
+  }
+  .modal {
+    @apply m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-white p-6 text-ink shadow-2xl backdrop:bg-ink/60;
+  }
+  .modal.modal-wide {
+    @apply w-[min(40rem,calc(100vw-2rem))];
+  }
+
+  /* Ticket: coloured stub, perforated edge, two punched notches. */
+  .ticket {
+    @apply relative flex min-h-48 overflow-hidden rounded-xl bg-white shadow-sm;
+  }
+  .stub {
+    @apply flex w-24 shrink-0 flex-col items-center justify-center gap-1 border-r-3 border-dashed border-paper
+      text-center text-white sm:w-28;
+    background: var(--accent);
+  }
+  .ticket::before,
+  .ticket::after {
+    content: '';
+    @apply absolute left-24 size-5 -translate-x-1/2 rounded-full bg-paper sm:left-28;
+    margin-left: -1.5px;
+  }
+  .ticket::before {
+    top: -10px;
+  }
+  .ticket::after {
+    bottom: -10px;
+  }
+  .ticket-closed .stub {
+    background: #77738f;
+  }
+  .cat-concert {
+    --accent: #c01a61;
+  }
+  .cat-conference {
+    --accent: #3b3bb5;
+  }
+  .cat-sports {
+    --accent: #0b6e60;
+  }
+  .cat-theatre {
+    --accent: #7d2a8f;
+  }
+  .cat-other {
+    --accent: #99560a;
+  }
+}
