@@ -128,6 +128,6 @@ Known limits: no login rate limiting, no pagination, and the token is kept in `l
 - wrote this README apart from my reflection below.
 
 The commits were made by Claude during that session, which is why they are close together in time.
-Each one carries an AI co-author trailer. The chat history is in [prompts/](prompts/).
+Each one carries an AI co-author trailer. The full chat history is linked in [prompts/claude-session.md](prompts/claude-session.md).
 
-**My reflection:** WRITE-YOUR-OWN-REFLECTION-HERE
+**My reflection:** I gave Claude the assessment brief, and it wrote the backend, frontend, tests and documentation, and made the commits. I then ran the app on my own laptop and tested it myself: registering, logging in, searching events, booking and cancelling tickets, and, as an admin, adding, editing, adding seats to and deleting events. I also checked that a duplicate event code is rejected. I learned that AI-written code still has to be run and verified by hand, and that I need to understand it well enough to explain it in the interview.
